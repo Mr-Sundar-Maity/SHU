@@ -384,6 +384,8 @@ class FrontendWindow(QMainWindow):
         self.view = QWebEngineView(self)
         self.page = LocalPage(self.profile, self.view)
         self.view.setPage(self.page)
+        self.controller.ui_font_size.valueChanged.connect(self._set_text_size)
+        self._set_text_size(self.controller.ui_font_size.value())
         self.channel = QWebChannel(self.page)
         self.bridge = DesktopBridge(self.controller)
         self.channel.registerObject("shu", self.bridge)
@@ -391,6 +393,11 @@ class FrontendWindow(QMainWindow):
         self.setCentralWidget(self.view)
         self.view.setUrl(QUrl.fromLocalFile(str(DIST / "index.html")))
         self.controller.activate_emergency_hotkey()
+
+    def _set_text_size(self, point_size):
+        # Match the native setting's scale while retaining the supplied design
+        # at its default size. Browser zoom also scales fixed-pixel text.
+        self.view.setZoomFactor(point_size / 10.0)
 
     def closeEvent(self, event):
         self.controller.shutting_down = True

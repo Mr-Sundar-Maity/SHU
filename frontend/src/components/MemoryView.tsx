@@ -86,7 +86,7 @@ export const MemoryView: React.FC = () => {
       aria-label="Memory vault"
       className="relative z-10 mx-auto flex h-full w-full max-w-6xl flex-col px-4 py-6 overflow-hidden"
     >
-      <div className="holo-surface flex flex-1 min-h-0 flex-col rounded-2xl p-6">
+      <div className="holo-surface flex flex-1 min-h-0 flex-col rounded-2xl p-6 overflow-y-auto shu-scroll">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 pb-4">
           <div>
             <h1 className="font-display text-xl font-semibold text-slate-100">

@@ -71,7 +71,7 @@ const ShuShell: React.FC = () => {
       )}
 
       {/* Active Workspace View */}
-      <main className="relative z-10 flex-1 min-h-0 overflow-hidden">
+      <main className="relative z-10 flex-1 min-h-0 overflow-y-auto">
         {activeTab === 'assistant' && <AssistantView />}
         {activeTab === 'memory' && <MemoryView />}
         {activeTab === 'reminders' && <RemindersView />}

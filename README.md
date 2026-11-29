@@ -467,7 +467,8 @@ checks still pending for each integration.
 - The dashboard offers speech-rate adjustment from -50% to +50% and playback
   volume from 0% to 100%; the values apply to the next voice session. Dashboard
   text size can be changed immediately from 8 to 24 points with
-  `SHU_UI_FONT_SIZE=10` as the default. During a
+  `SHU_UI_FONT_SIZE=10` as the default. This setting also scales the React
+  dashboard immediately; its original design scale is used at 10. During a
   session, **Pause speech** and **Resume speech** hold or continue playback;
   Emergency stop still cancels it immediately. The defaults are
   `SHU_TTS_RATE_PERCENT=0` and `SHU_TTS_VOLUME=1.0`.

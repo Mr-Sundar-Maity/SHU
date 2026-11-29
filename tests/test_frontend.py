@@ -14,6 +14,7 @@ from app.interface.frontend import (
     LocalResources,
     LocalPage,
     DIST,
+    FrontendWindow,
 )
 
 
@@ -41,6 +42,28 @@ def test_frontend_reads_actual_memory(bridge):
         "Synthetic garden preference", approved=True
     )
     assert bridge.snapshot()["memories"][0]["id"] == record.memory_id
+
+
+def test_frontend_text_size_follows_config_and_native_controls(tmp_path, monkeypatch):
+    from PySide6.QtWebEngineWidgets import QWebEngineView
+
+    app = QApplication.instance() or QApplication([])
+    monkeypatch.setattr(QWebEngineView, "setUrl", lambda *args: None)
+    monkeypatch.setattr(RuntimeController, "activate_emergency_hotkey", lambda self: None)
+    window = FrontendWindow(
+        Settings.from_env({"SHU_DATA_DIR": str(tmp_path), "SHU_UI_FONT_SIZE": "14"})
+    )
+    try:
+        assert window.view.zoomFactor() == pytest.approx(1.4)
+        for size in (8, 24, 10):
+            window.controller.ui_font_size.setValue(size)
+            app.processEvents()
+            assert window.view.zoomFactor() == pytest.approx(size / 10)
+            assert window.controller.font().pointSize() == size
+    finally:
+        window.close()
+        window.deleteLater()
+        app.processEvents()
 
 
 def test_frontend_passes_through_measured_system_metrics(bridge, monkeypatch):

@@ -1,6 +1,6 @@
 # SHU PRD v1.0 Progress Checkpoint
 
-Updated: 2026-11-28 (Asia/Kolkata)
+Updated: 2026-11-30 (Asia/Kolkata)
 
 ## Goal and current checkpoint
 
@@ -11,8 +11,8 @@ replace the requirement-level evidence in [PRD_TRACEABILITY.md](PRD_TRACEABILITY
 or the delivery summary in [STATUS.md](STATUS.md).
 
 The latest clean-environment pytest run passed **794 tests in 104.82 seconds**;
-the current worktree, including the r18f resource display, passes **816
-tests in 78.14 seconds**. Python compilation passed. The configured database is at schema version 6 and reports
+the current worktree, including the r18g text-size integration, passes **817
+tests in 97.13 seconds**. The configured database is at schema version 6 and reports
 `Integrity: ok`; its private-data ACL check passed. The r15 live checks remain
 current: Ollama answered a fixed synthetic prompt, Gmail passed read-only OAuth
 verification, and direct Gemini generation still returned HTTP 503 after 75.078
@@ -21,7 +21,46 @@ microphone recording, template submission, external message or template send
 was performed. Doctor still warns only about the missing WhatsApp access token
 and trained `Hey SHU` model.
 
-## Latest checkpoint on 2026-11-28 (r18f, actual dashboard resources)
+## Latest checkpoint on 2026-11-30 (r18g, React text-size accessibility)
+
+- Resumed the interrupted local text-size change after `5f782b2`. PRD section
+  10.6 requires adjustable text size. Native Settings already changed native
+  controls, but did not affect the new React shell. The existing 8-24 setting
+  now immediately scales the WebEngine view (the supplied design uses scale
+  1.0 at the default 10). The configured startup value also applies. No new
+  setting or dependency was added. Scrollable workspace, memory and reminder
+  panels keep enlarged content reachable. Root README explains the behavior;
+  `frontend/README.md` remains unchanged with its recorded original hash.
+- The current `.venv` was missing pinned runtime packages, including requests.
+  Both existing requirement manifests were reapplied without editing their pins;
+  installation succeeded and `pip check` found no broken requirements.
+- Verification: **817 Python tests passed in 97.13 seconds**, including the new
+  configured/live native-to-React scale regression; **63 frontend tests passed**,
+  TypeScript and production build passed. Isolated actual Qt rendering checked
+  8/14/24 sizes at 1440-pixel width and 24 at 1024 pixels: textarea, persistent
+  Stop, Settings/Privacy controls, memory editor/save control and reminder form
+  were focusable and reachable after scrolling. Settings opened by Enter.
+  No form was saved and no provider or microphone was used. Offscreen GLES and
+  the existing bundle-size warning remain; real screen-reader/GPU acceptance is
+  still open. An expanded smoke initially used an incorrect memory button label;
+  the corrected selector passed all four cases.
+- Current Doctor recheck passes core checks, including ACLs, Ollama, local
+  Whisper cache, configured microphone index and browser/Office availability.
+  It warns only about the missing WhatsApp token and trained Hey SHU model.
+  Database verification reports integrity ok and schema 6. Doctor does not
+  establish live OAuth refresh, cloud generation or microphone acceptance.
+- New source bundle `dist/SHU_personal_source_2026-11-30_r18g.zip`: 191 entries,
+  487,931 bytes, SHA-256
+  `404e44c4f0aee86f5fde376181b59f7b2337b816258974be0f7da906b2f96227`.
+  Private-path/CRC/Python-syntax checks and byte-for-byte source comparison pass.
+  Prior archives are preserved. Latest separate clean-install suite remains 794.
+- Resume with the outstanding acceptance items in the phase rows. Hardware
+  audio, consented language corpus, wake model, WhatsApp credentials/recipient,
+  reviewed email actions, Outlook consent, target-machine/recovery acceptance
+  and the hosted CI billing lock remain open. Full 19-phase v1 acceptance has
+  not been claimed.
+
+## Earlier checkpoint on 2026-11-28 (r18f, actual dashboard resources)
 
 - Continued from published `974c5af`; existing frontend, voice controls and
   provider/security behavior were preserved. The Runtime status card now shows
@@ -902,8 +941,8 @@ this as live acceptance or v1.0 completion.
 | 15. Task planner | Validation, FIFO queue, checkpoints, approval binding and crash recovery implemented; duration estimates use measured medians after three successful samples; registered read-only tools can use up to two transient-only retries with exponential backoff and an interruptible emergency-stop wait; local-Qwen plan-to-isolated-queue/preview smoke passed with cloud and automation disabled; isolated read-only `list_windows` target execution completed and drained the FIFO queue, with titles/results suppressed; focused retry/browser/stop suite passes 81 tests. Crash recovery prioritizes persisted in-flight state and resume claims bind the verified checkpoint. Subprocess and concurrent resume regressions pass. Resume and recovery approvals now bind the complete reviewed snapshot to the SQLite write. New Windows runner claims persist the process creation time so reused PIDs cannot prevent recovery. Legacy and unreadable live identities retain manual uncertainty. | Registered resource labels identify required tool capabilities and aggregate per task; they do not claim live CPU/RAM capacity. Modifying target-app workflows and physical power-loss recovery remain. |
 | 16. Email | Gmail OAuth, search/read and confirmed draft/send paths implemented. CLI reply and forward approvals bind the recipient, subject and delivery mode. Changes are rejected before a provider write. Outlook reply tests check one reviewed To address and empty Cc/Bcc on the returned draft before send. Dashboard send and provider-draft dialogs display literal text and attachment details and decline stale approval. Provider-draft saves and direct sends now require a usable provider reference and block replay of uncertain actions. Provider-native replies and forwards now commit an approval claim before a write and block identical retries after confirmed or uncertain outcomes. | Broader Gmail reply/forward/attachment/send acceptance; Outlook registration/consent remains unverified. The verified draft routing still requires a live Outlook acceptance check. |
 | 17. Dashboard | Voice, task, memory, reminder, communication (text and WhatsApp template composition), Cloud AI and automation controls implemented, including six response-style modes and a post-session voice request planner handoff with exact-step preview and approval; dashboard text size is adjustable from 8–24 points. The conversation transcript displays literal text and line breaks. Voice stop and queued Quiet mode have offscreen regression coverage. Offscreen shutdown tests confirm responsive closing with two active Qt workers and no new work. Offscreen tests verify time zone persistence and exact, plain-text communication confirmations. A labelled Voice activity line distinguishes capture, processing and speech output and preserves the mute indicator. The SHU menu can create a verified SQLite backup on a worker thread without rotating earlier backups. The reminder list surfaces uncertain delivery separately from pending and permits explicit rescheduling. Dashboard Emergency Stop cancels the active chat and suppresses a late response. A fresh request has independent cancellation. Offscreen workflow controls passed a five-dialog keyboard test using one synthetic task. | Target-desktop keyboard/screen-reader acceptance and full interactive/provider acceptance remain. |
-| 18. Hardening | Latest full pytest run: 816 tests in 78.14 seconds in the current worktree (794 in the latest clean environment); compilation passes; the migrated database reports schema v6. The 2026-11-27 Doctor recheck reported only the missing WhatsApp token and trained wake model. Local Qwen benchmark/soak reports Ollama timings, model footprint, SHU data-volume free space, CPU/RAM and latency; a FIFO gate prevents Ollama and Whisper CPU overlap | Target-device RAM headroom, full hardware voice path, wake-word acceptance, complete threat-model run and physical power-loss test remain. |
-| 19. Release | Setup/startup/recovery tooling and a checked 2026-11-28 r18f personal source ZIP exist: 191 entries, 487,481 bytes, SHA-256 `5541d33a75df7cc710401f9e556d27023a94517753f854d5dca6243451b88ec9`, path/private-file/CRC/Python-syntax checks and byte-for-byte member comparison. The manifests pin 25 direct runtime dependencies; the r15 fresh venv and extracted source passed pip check, isolated schema-v5 init/verify, 747 tests in 95.68 seconds, a managed-browser smoke and offscreen dashboard launch. The corrected r18c extraction passed clean-environment tests and desktop/browser launch checks on this host. GitHub Windows CI installs pinned dependencies and runs offline tests with a separate database. See GitHub Actions for hosted execution. | A signed binary installer, another-profile/machine acceptance and future redistribution/license review remain; hosted CI is still blocked by the account billing restriction. |
+| 18. Hardening | Latest full pytest run: 817 tests in 97.13 seconds in the current worktree (794 in the latest clean environment); compilation passes; the migrated database reports schema v6. The 2026-11-27 Doctor recheck reported only the missing WhatsApp token and trained wake model. Local Qwen benchmark/soak reports Ollama timings, model footprint, SHU data-volume free space, CPU/RAM and latency; a FIFO gate prevents Ollama and Whisper CPU overlap | Target-device RAM headroom, full hardware voice path, wake-word acceptance, complete threat-model run and physical power-loss test remain. |
+| 19. Release | Setup/startup/recovery tooling and a checked 2026-11-30 r18g personal source ZIP exist: 191 entries, 487,931 bytes, SHA-256 `404e44c4f0aee86f5fde376181b59f7b2337b816258974be0f7da906b2f96227`, path/private-file/CRC/Python-syntax checks and byte-for-byte member comparison. The manifests pin 25 direct runtime dependencies; the r15 fresh venv and extracted source passed pip check, isolated schema-v5 init/verify, 747 tests in 95.68 seconds, a managed-browser smoke and offscreen dashboard launch. The corrected r18c extraction passed clean-environment tests and desktop/browser launch checks on this host. GitHub Windows CI installs pinned dependencies and runs offline tests with a separate database. See GitHub Actions for hosted execution. | A signed binary installer, another-profile/machine acceptance and future redistribution/license review remain; hosted CI is still blocked by the account billing restriction. |
 
 ## External and hardware prerequisites
 
@@ -925,7 +964,7 @@ this as live acceptance or v1.0 completion.
 ## Resume point
 
 On resume, read the newest checkpoint at the top, inspect Git status and fetch
-`origin/main`. The r18f checkpoint above is the latest implementation state; prior frontend,
+`origin/main`. The r18g checkpoint above is the latest implementation state; prior frontend,
 WebEngine and direct voice-control changes are already published. Do not
 restart those changes or repeat unchanged test suites just to recreate evidence.
 Continue with the remaining acceptance items in the phase rows. For templates,
