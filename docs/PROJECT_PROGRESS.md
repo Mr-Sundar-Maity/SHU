@@ -13,8 +13,8 @@ or the delivery summary in [STATUS.md](STATUS.md).
 The latest clean-environment pytest run passed **794 tests in 104.82 seconds**;
 the current worktree, including the r18i task execution display, passes **822
 tests in 162.63 seconds**. The configured database is at schema version 6 and reports
-`Integrity: ok`; its private-data ACL check passed. The r15 live checks remain
-current: Ollama answered a fixed synthetic prompt, Gmail passed read-only OAuth
+`Integrity: ok`; its private-data ACL check passed. The latest recorded r15 live
+checks found: Ollama answered a fixed synthetic prompt, Gmail passed read-only OAuth
 verification, and direct Gemini generation still returned HTTP 503 after 75.078
 seconds with its bounded retry policy; cloud generation is not accepted. No
 microphone recording, template submission, external message or template send
@@ -62,6 +62,10 @@ and trained `Hey SHU` model.
   scope; full v1 acceptance is still open, including hardware audio/language
   quality, trained wake model, consented provider actions, target machine and
   physical recovery checks, and the hosted CI billing gate.
+- Publication verified: `530d898` pushed to `Mr-Sundar-Maity/SHU` main. Hosted
+  run [46449016707](https://github.com/Mr-Sundar-Maity/SHU/actions/runs/46449016707),
+  job `141954107601`, completed with zero steps because GitHub reports an account
+  billing lock. No hosted test executed; no billing settings were changed.
 
 ## Earlier checkpoint on 2026-11-30 (r18h, uncertain reminder delivery)
 
