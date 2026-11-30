@@ -37,7 +37,7 @@ and trained `Hey SHU` model.
 - Verification: **818 Python tests passed in 111.54 seconds**, including an
   isolated database regression for uncertain state preservation and explicit
   snooze clearing it. **34 frontend bridge tests passed**; TypeScript and
-  production build passed. An actual isolated Qt WebChannel smoke verified the
+  production build and **63 frontend utility tests** passed. An actual isolated Qt WebChannel smoke verified the
   uncertain HUD count, table, explanation and rendered Snooze button's transition
   to Scheduled. No real reminder was changed, no notification was delivered,
   no microphone was used and no external message was sent. The existing Vite
@@ -50,6 +50,10 @@ and trained `Hey SHU` model.
 - Resume with the external/hardware acceptance in the phase rows. Full v1
   acceptance remains open; the preceding Doctor/database check and clean-install
   results have not been relabelled as new live provider or hardware evidence.
+- Publication verified: `1d93967` pushed to `Mr-Sundar-Maity/SHU` main. Hosted
+  run [46446703050](https://github.com/Mr-Sundar-Maity/SHU/actions/runs/46446703050),
+  job `141945937445`, ended with zero steps because the account billing lock
+  still prevents startup. No hosted test ran; no billing settings were changed.
 
 ## Earlier checkpoint on 2026-11-30 (r18g, React text-size accessibility)
 
