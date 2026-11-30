@@ -61,6 +61,10 @@ and trained `Hey SHU` model.
   physical recovery, another profile/machine and hosted CI gate remain open.
   Full 19-phase v1 acceptance has not been claimed. Latest separate clean-install
   verification remains 794; prior live provider results are historical evidence.
+- Publication verified: `b9c1630` pushed to `Mr-Sundar-Maity/SHU` main. Hosted
+  run [46451015027](https://github.com/Mr-Sundar-Maity/SHU/actions/runs/46451015027),
+  job `141961271635`, ended with zero steps because GitHub reports an account
+  billing lock. No hosted test executed and no billing settings were changed.
 
 ## Earlier checkpoint on 2026-11-30 (r18i, actual task execution status)
 
