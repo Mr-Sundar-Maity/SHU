@@ -1,5 +1,6 @@
 import React from "react";
 import { useShu } from "../context/ShuContext";
+import { TaskExecutionStatus } from './TaskExecutionStatus';
 export const SystemStatusView: React.FC<{ className?: string }> = ({
   className = "",
 }) => {
@@ -15,6 +16,7 @@ export const SystemStatusView: React.FC<{ className?: string }> = ({
       <h2>Runtime status</h2>
       <p>{statusBanner}</p>
       <p>{settings.localModel || "Awaiting runtime"}</p>
+      <TaskExecutionStatus />
       <dl className="mt-2 space-y-1 text-xs text-slate-300">
         <div className="flex justify-between gap-2">
           <dt>System CPU</dt>

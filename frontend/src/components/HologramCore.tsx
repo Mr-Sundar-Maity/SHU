@@ -25,6 +25,7 @@ function resolveCorePalette(
     case 'listening':
       return { primary: theme.secondaryHex, secondary: theme.accentHex, speed: 1.05 };
     case 'thinking':
+    case 'executing':
       return { primary: theme.accentHex, secondary: theme.primaryHex, speed: 1.45 };
     case 'speaking':
       return { primary: theme.accentHex, secondary: theme.secondaryHex, speed: 1.2 };

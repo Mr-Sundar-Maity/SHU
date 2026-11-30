@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { useShu } from "../context/ShuContext";
+import { TaskExecutionStatus } from './TaskExecutionStatus';
 
 export const WorkflowsView: React.FC = () => {
   const {
@@ -52,6 +53,7 @@ export const WorkflowsView: React.FC = () => {
             <X size={16} />
           </button>
         </div>
+        <TaskExecutionStatus />
         <div className="mt-4 overflow-auto rounded-xl border border-slate-800 shu-scroll">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-900 text-slate-400">

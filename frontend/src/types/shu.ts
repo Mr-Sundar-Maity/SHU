@@ -13,6 +13,7 @@ export type AssistantState =
   | 'ready'
   | 'listening'
   | 'thinking'
+  | 'executing'
   | 'speaking'
   | 'stopped';
 
@@ -24,6 +25,14 @@ export interface TranscriptEntry {
   timestamp: string;
   rating?: number;
   ratingNote?: string;
+}
+
+export interface TaskExecutionSnapshot {
+  taskId: string;
+  step: number;
+  totalSteps: number | null;
+  state: string;
+  tool: string;
 }
 
 export type MemoryCategory = 'Preference' | 'Fact' | 'Context' | 'Contact';

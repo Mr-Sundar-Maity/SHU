@@ -161,6 +161,8 @@ export const RadialOrbitNav: React.FC = () => {
             ? 'Listening'
             : assistantState === 'thinking'
             ? 'Synthesizing'
+            : assistantState === 'executing'
+            ? 'Executing'
             : assistantState === 'speaking'
             ? 'Speaking'
             : 'Halted';

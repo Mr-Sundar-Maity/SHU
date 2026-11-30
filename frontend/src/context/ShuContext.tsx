@@ -20,6 +20,7 @@ import type {
   WhatsAppContact,
   WorkflowItem,
   SystemMetricsSnapshot,
+  TaskExecutionSnapshot,
 } from "../types/shu";
 import { DEFAULT_COLOR_THEME, getHoloColorTheme } from "../utils/colorTheme";
 import {
@@ -40,6 +41,7 @@ interface ShuContextValue {
   openRuntimeControls: (tab: string) => void;
   assistantState: AssistantState;
   systemMetrics: SystemMetricsSnapshot | null;
+  taskExecution: TaskExecutionSnapshot | null;
   isListening: boolean;
   isMuted: boolean;
   voiceActivity: string;
@@ -288,6 +290,7 @@ export const ShuProvider: React.FC<{ children: React.ReactNode }> = ({
     openRuntimeControls: controls,
     assistantState: state.assistantState || "ready",
     systemMetrics: state.systemMetrics || null,
+    taskExecution: state.taskExecution || null,
     isListening: state.isListening || false,
     isMuted: state.isMuted || false,
     voiceActivity: state.voiceActivity || "Awaiting voice runtime",

@@ -152,6 +152,8 @@ export const AssistantView: React.FC = () => {
       ? 'Listening for Voice Command'
       : assistantState === 'thinking'
       ? 'Synthesizing Response'
+      : assistantState === 'executing'
+      ? 'Executing Approved Task'
       : assistantState === 'speaking'
       ? 'Speaking Response'
       : 'Emergency Stop Active';

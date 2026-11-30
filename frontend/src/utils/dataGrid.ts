@@ -60,6 +60,7 @@ export function getDataGridProfile(state: AssistantState): DataGridVisualProfile
         toneClass: 'is-listening',
       };
     case 'thinking':
+    case 'executing':
       return {
         speedMultiplier: 0.62,
         opacityLevel: 1,

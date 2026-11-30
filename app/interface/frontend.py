@@ -87,6 +87,8 @@ class DesktopBridge(QObject):
             }.get(c._voice_stage, "listening")
         if c._chat_busy or c._task_busy:
             assistant_state = "thinking"
+        if c._task_execution is not None:
+            assistant_state = "executing"
         if c.emergency_stop.is_stopped:
             assistant_state = "stopped"
         workflows = []
@@ -109,6 +111,9 @@ class DesktopBridge(QObject):
             statusBanner=c.status.text(),
             systemMetrics=self.system_metrics.read(),
             assistantState=assistant_state,
+            taskExecution=(
+                dict(c._task_execution) if c._task_execution is not None else None
+            ),
             isListening=c._voice_assistant is not None,
             isMuted=c._voice_muted,
             voiceActivity=c.voice_activity.text(),

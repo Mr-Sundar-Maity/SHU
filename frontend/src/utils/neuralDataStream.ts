@@ -31,6 +31,9 @@ const THOUGHT_TEMPLATES: Record<AssistantState, Array<{ channel: NeuralThoughtCh
     { channel: 'SYNAPSE', text: 'Synthesizing deterministic tool-allowlist verification' },
     { channel: 'CORE', text: 'Streaming inference shards to HUD holographic buffer' },
   ],
+  executing: [
+    { channel: 'CORE', text: 'Task execution activity' },
+  ],
   speaking: [
     { channel: 'CORE', text: 'Modulating prosody envelope for local voice synthesis' },
     { channel: 'DSP', text: 'Echo cancellation gate protecting mic input channel' },

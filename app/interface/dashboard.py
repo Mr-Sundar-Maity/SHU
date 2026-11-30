@@ -371,6 +371,7 @@ class SHUDashboard(QMainWindow):
         self._chat_progress_timer.setInterval(500)
         self._chat_progress_timer.timeout.connect(self._update_chat_progress)
         self._task_busy = False
+        self._task_execution: dict | None = None
         self._pending_task_request: str | None = None
         self._pending_voice_request: str | None = None
         self._last_voice_request: str | None = None
@@ -2006,6 +2007,7 @@ class SHUDashboard(QMainWindow):
         if self._closing:
             return
         self._task_busy = False
+        self._task_execution = None
         self.plan_button.setEnabled(self.registry.automation_enabled)
         self._update_voice_plan_button()
         self._refresh_task_queue()
@@ -2030,6 +2032,13 @@ class SHUDashboard(QMainWindow):
         expected_steps: list[dict] | None = None,
     ) -> None:
         self._task_busy = True
+        self._task_execution = {
+            "taskId": task_id,
+            "step": 0,
+            "totalSteps": len(expected_steps) if expected_steps is not None else None,
+            "state": "starting",
+            "tool": "",
+        }
         self.plan_button.setEnabled(False)
         self._update_voice_plan_button()
         self._update_task_queue_buttons()
@@ -2179,6 +2188,8 @@ class SHUDashboard(QMainWindow):
     def _show_task_progress(self, step: int, total: int, state: str, tool: str) -> None:
         if self._closing:
             return
+        if self._task_execution is not None:
+            self._task_execution.update(step=step, totalSteps=total, state=state, tool=tool)
         self.status.setText(f"Task step {step}/{total}: {tool} — {state}")
 
     def _rate_last_task(self) -> None:

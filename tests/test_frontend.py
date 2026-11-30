@@ -71,7 +71,9 @@ def test_frontend_text_size_follows_config_and_native_controls(tmp_path, monkeyp
 
     app = QApplication.instance() or QApplication([])
     monkeypatch.setattr(QWebEngineView, "setUrl", lambda *args: None)
-    monkeypatch.setattr(RuntimeController, "activate_emergency_hotkey", lambda self: None)
+    monkeypatch.setattr(
+        RuntimeController, "activate_emergency_hotkey", lambda self: None
+    )
     window = FrontendWindow(
         Settings.from_env({"SHU_DATA_DIR": str(tmp_path), "SHU_UI_FONT_SIZE": "14"})
     )
@@ -100,6 +102,101 @@ def test_frontend_stop_resume_reaches_controller(bridge):
     assert bridge.snapshot()["assistantState"] == "stopped"
     bridge.dispatch("resume", "{}")
     assert not bridge.controller.emergency_stop.is_stopped
+
+
+def test_planning_is_not_reported_as_execution(bridge):
+    bridge.controller._task_busy = True
+    state = bridge.snapshot()
+    assert state["assistantState"] == "thinking"
+    assert state["taskExecution"] is None
+
+
+@pytest.mark.parametrize("error", ["", "Synthetic failure"])
+def test_task_execution_lifecycle_and_stop_priority(bridge, monkeypatch, error):
+    from PySide6.QtWidgets import QMessageBox
+
+    c = bridge.controller
+    workers = []
+    monkeypatch.setattr(
+        c, "_run_worker", lambda worker, callback: workers.append(worker)
+    )
+    monkeypatch.setattr(QMessageBox, "information", lambda *args: None)
+    monkeypatch.setattr(QMessageBox, "warning", lambda *args: None)
+    c._start_task_worker("synthetic-task", expected_steps=[{}, {}])
+    state = bridge.snapshot()
+    assert state["assistantState"] == "executing"
+    assert state["taskExecution"]["step"] == 0
+    assert state["taskExecution"]["totalSteps"] == 2
+    workers[0].progress.emit(1, 2, "verified", "synthetic_read")
+    progress = bridge.snapshot()["taskExecution"]
+    assert progress == dict(
+        taskId="synthetic-task",
+        step=1,
+        totalSteps=2,
+        state="verified",
+        tool="synthetic_read",
+    )
+    progress["step"] = 99
+    assert c._task_execution["step"] == 1
+    bridge.dispatch("stop", "{}")
+    assert bridge.snapshot()["assistantState"] == "stopped"
+    assert bridge.snapshot()["taskExecution"]["state"] == "verified"
+    c._task_finished(json.dumps({"status": "cancelled"}), error)
+    assert bridge.snapshot()["taskExecution"] is None
+    # A queued late UI progress event must not recreate an active execution.
+    workers[0].progress.emit(2, 2, "verified", "synthetic_read")
+    assert bridge.snapshot()["taskExecution"] is None
+    bridge.dispatch("resume", "{}")
+    assert bridge.snapshot()["assistantState"] == "ready"
+    c._start_task_worker("next-task")
+    assert bridge.snapshot()["taskExecution"] == dict(
+        taskId="next-task", step=0, totalSteps=None, state="starting", tool=""
+    )
+
+
+def test_real_executor_progress_reaches_bridge_without_tool_output(bridge, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+    from app.security.registry import ToolSpec
+    from app.security.policy import RiskLevel
+
+    c = bridge.controller
+    c.registry.set_automation_enabled(True)
+    c.registry.register(
+        ToolSpec(
+            name="synthetic_read",
+            description="Isolated read-only progress probe",
+            risk=RiskLevel.READ_ONLY,
+            handler=lambda: "OUTPUT_MUST_NOT_ENTER_PROGRESS",
+            validator=lambda arguments: {},
+            verifier=lambda value, arguments: True,
+        )
+    )
+    steps = c.planner.validate_steps([{"tool": "synthetic_read", "arguments": {}}])
+    task_id = c.planner.create("Synthetic progress probe", steps)
+    observed = []
+    c.task_progress.connect(
+        lambda *args: observed.append(bridge.snapshot()["taskExecution"])
+    )
+    monkeypatch.setattr(QMessageBox, "information", lambda *args: None)
+    monkeypatch.setattr(
+        QMessageBox, "warning", lambda *args: pytest.fail("Task failed")
+    )
+
+    def run_in_test(worker, callback):
+        worker.finished.connect(callback)
+        worker.run()
+
+    monkeypatch.setattr(c, "_run_worker", run_in_test)
+    c._start_task_worker(
+        task_id, expected_request="Synthetic progress probe", expected_steps=steps
+    )
+    assert [(state["step"], state["state"]) for state in observed] == [
+        (1, "running"),
+        (1, "verified"),
+    ]
+    assert "OUTPUT_MUST_NOT_ENTER_PROGRESS" not in json.dumps(observed)
+    assert c._last_completed_task_id == task_id
+    assert bridge.snapshot()["taskExecution"] is None
 
 
 @pytest.mark.parametrize(

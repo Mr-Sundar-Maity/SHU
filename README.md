@@ -391,6 +391,10 @@ python -m app.cli tasks run-next --confirm
 `tasks queue` is read-only. `tasks run-next` runs at most one task. Without
 `--confirm`, it prints the next plan and exits without starting anything. The
 dashboard Task Queue tab provides the same FIFO review and run controls.
+During an approved task, the React dashboard shows `executing` separately from
+planning/thinking. Runtime status and Workflows show the task ID, current step,
+registered tool and its reported running/verification state. Emergency stop
+remains dominant until the worker exits; finished tasks clear the active display.
 
 The public webpage reader may retry a transient transport failure or HTTP
 408/425/429/5xx response up to two times with bounded exponential backoff.
