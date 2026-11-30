@@ -1,6 +1,7 @@
 """Frontend bridge uses isolated data and the existing policy controller."""
 
 import json
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -42,6 +43,27 @@ def test_frontend_reads_actual_memory(bridge):
         "Synthetic garden preference", approved=True
     )
     assert bridge.snapshot()["memories"][0]["id"] == record.memory_id
+
+
+def test_uncertain_reminder_is_visible_without_being_replayed(bridge):
+    controller = bridge.controller
+    reminder_id = controller.reminders.create(
+        "Synthetic reminder", datetime.now(timezone.utc) + timedelta(hours=1)
+    )
+    with controller.database.connect() as connection:
+        connection.execute(
+            "UPDATE reminders SET result='outcome_unknown' WHERE reminder_id=?",
+            (reminder_id,),
+        )
+        connection.commit()
+    controller._refresh_reminders()
+    reminder = bridge.snapshot()["reminders"][0]
+    assert reminder["id"] == reminder_id
+    assert reminder["status"] == "Delivery uncertain"
+    assert controller.reminders.list_pending()[0]["result"] == "outcome_unknown"
+    bridge.dispatch("reminder_snooze", json.dumps({"id": reminder_id}))
+    assert bridge.snapshot()["reminders"][0]["status"] == "Scheduled"
+    assert controller.reminders.list_pending()[0]["result"] is None
 
 
 def test_frontend_text_size_follows_config_and_native_controls(tmp_path, monkeypatch):

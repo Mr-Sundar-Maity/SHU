@@ -21,6 +21,7 @@ from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox
 
 from app.interface.dashboard import SHUDashboard
+from app.notifications.reminders import REMINDER_DELIVERY_UNCERTAIN
 from app.system_metrics import SystemMetrics
 
 DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
@@ -134,7 +135,11 @@ class DesktopBridge(QObject):
                     id=r["reminder_id"],
                     due=r["due_at"],
                     reminder=r["text"],
-                    status="Scheduled",
+                    status=(
+                        "Delivery uncertain"
+                        if r["result"] == REMINDER_DELIVERY_UNCERTAIN
+                        else "Scheduled"
+                    ),
                     quietMode=c.quiet_mode.isChecked(),
                 )
                 for r in c.reminders.list_pending()

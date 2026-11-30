@@ -36,7 +36,7 @@ export interface MemoryItem {
   updatedAt: string;
 }
 
-export type ReminderStatus = 'Scheduled' | 'Snoozed' | 'Completed' | 'Cancelled';
+export type ReminderStatus = 'Scheduled' | 'Snoozed' | 'Completed' | 'Cancelled' | 'Delivery uncertain';
 
 export interface ReminderItem {
   id: string;

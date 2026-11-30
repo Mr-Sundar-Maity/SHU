@@ -199,7 +199,7 @@ export const RemindersView: React.FC = () => {
                               ? 'text-teal-300'
                               : item.status === 'Cancelled'
                               ? 'text-slate-500'
-                              : item.status === 'Snoozed'
+                              : item.status === 'Snoozed' || item.status === 'Delivery uncertain'
                               ? 'text-amber-300'
                               : 'text-slate-300'
                           }
@@ -217,6 +217,14 @@ export const RemindersView: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        {reminders.some((item) => item.status === 'Delivery uncertain') && (
+          <p role="status" className="mt-3 text-xs text-amber-300">
+            Delivery uncertain: a previous attempt may have shown or spoken this
+            reminder. It will not replay automatically. Snooze explicitly schedules
+            another attempt; Complete or Cancel closes it.
+          </p>
+        )}
 
         {/* Bottom 3 Actions matching reference */}
         <div className="mt-4 flex flex-wrap items-center gap-2">

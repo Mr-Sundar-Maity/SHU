@@ -207,6 +207,11 @@ export const RadialOrbitNav: React.FC = () => {
               <span className="text-teal-300">{scheduledReminders.length} scheduled</span>
               <span className="text-slate-400">Local queue</span>
             </div>
+            {reminders.some((r) => r.status === 'Delivery uncertain') && (
+              <p className="text-amber-300">
+                {reminders.filter((r) => r.status === 'Delivery uncertain').length} delivery uncertain — open Reminders to review
+              </p>
+            )}
             <div className="space-y-1">
               {scheduledReminders.slice(0, 2).map((r) => (
                 <div key={r.id} className="flex items-center justify-between gap-1.5">
@@ -229,7 +234,7 @@ export const RadialOrbitNav: React.FC = () => {
                   </button>
                 </div>
               ))}
-              {scheduledReminders.length === 0 && (
+              {reminders.length === 0 && (
                 <p className="text-slate-500">No active reminders queued.</p>
               )}
             </div>
