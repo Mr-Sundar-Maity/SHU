@@ -395,6 +395,10 @@ During an approved task, the React dashboard shows `executing` separately from
 planning/thinking. Runtime status and Workflows show the task ID, current step,
 registered tool and its reported running/verification state. Emergency stop
 remains dominant until the worker exits; finished tasks clear the active display.
+After Stop, Resume and Start listening wait for the active task to exit. An
+already-running tool may finish, but remaining steps stay cancelled. Re-arming
+SHU after that enables new work; resuming an interrupted task still requires
+its separate checkpoint review and approval.
 
 The public webpage reader may retry a transient transport failure or HTTP
 408/425/429/5xx response up to two times with bounded exponential backoff.

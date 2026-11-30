@@ -100,8 +100,10 @@ def test_frontend_stop_resume_reaches_controller(bridge):
     bridge.dispatch("stop", "{}")
     assert bridge.controller.emergency_stop.is_stopped
     assert bridge.snapshot()["assistantState"] == "stopped"
+    assert bridge.snapshot()["canResume"] is True
     bridge.dispatch("resume", "{}")
     assert not bridge.controller.emergency_stop.is_stopped
+    assert bridge.snapshot()["canResume"] is False
 
 
 def test_planning_is_not_reported_as_execution(bridge):
@@ -197,6 +199,78 @@ def test_real_executor_progress_reaches_bridge_without_tool_output(bridge, monke
     assert "OUTPUT_MUST_NOT_ENTER_PROGRESS" not in json.dumps(observed)
     assert c._last_completed_task_id == task_id
     assert bridge.snapshot()["taskExecution"] is None
+
+
+@pytest.mark.parametrize("rearm_path", ["resume", "native_voice"])
+def test_resume_during_stopped_task_cannot_run_its_next_step(
+    bridge, monkeypatch, rearm_path
+):
+    from PySide6.QtWidgets import QMessageBox
+    from app.security.registry import ToolSpec
+    from app.security.policy import RiskLevel
+
+    c = bridge.controller
+    calls = []
+    reports = []
+    monkeypatch.setattr(
+        "app.interface.dashboard.SHUVoiceAssistant",
+        lambda **kwargs: pytest.fail("Must not construct a voice session"),
+    )
+
+    def read_probe(key):
+        calls.append(key)
+        if key == "first":
+            bridge.dispatch("stop", "{}")
+            assert bridge.snapshot()["canResume"] is False
+            # An explicit re-arm must not erase cancellation for an in-flight task.
+            if rearm_path == "resume":
+                bridge.dispatch("resume", "{}")
+            else:
+                c._start_voice()
+        return key
+
+    c.registry.set_automation_enabled(True)
+    c.registry.register(
+        ToolSpec(
+            name="synthetic_read",
+            description="Isolated cancellation probe",
+            risk=RiskLevel.READ_ONLY,
+            handler=read_probe,
+            validator=lambda args: {"key": str(args["key"])},
+        )
+    )
+    steps = c.planner.validate_steps(
+        [
+            {"tool": "synthetic_read", "arguments": {"key": key}}
+            for key in ("first", "second")
+        ]
+    )
+    task_id = c.planner.create("Synthetic stopped task", steps)
+    monkeypatch.setattr(QMessageBox, "information", lambda *args: None)
+    monkeypatch.setattr(
+        QMessageBox, "warning", lambda *args: pytest.fail("Worker failed")
+    )
+
+    def run_in_test(worker, callback):
+        worker.finished.connect(
+            lambda report, error: reports.append(json.loads(report))
+        )
+        worker.finished.connect(callback)
+        worker.run()
+
+    monkeypatch.setattr(c, "_run_worker", run_in_test)
+    c._start_task_worker(
+        task_id, expected_request="Synthetic stopped task", expected_steps=steps
+    )
+    assert calls == ["first"]
+    assert reports[0]["status"] == "partially_completed"
+    assert [step["status"] for step in reports[0]["steps"]] == ["verified", "cancelled"]
+    assert c.emergency_stop.is_stopped
+    assert bridge.snapshot()["taskExecution"] is None
+    assert bridge.snapshot()["canResume"] is True
+    bridge.dispatch("resume", "{}")
+    assert not c.emergency_stop.is_stopped
+    assert calls == ["first"]
 
 
 @pytest.mark.parametrize(

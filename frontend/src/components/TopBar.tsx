@@ -10,6 +10,7 @@ export const TopBar: React.FC = () => {
     assistantState,
     triggerEmergencyStop,
     resumeAssistant,
+    canResume,
   } = useShu();
 
   const isStopped = assistantState === 'stopped';
@@ -46,7 +47,9 @@ export const TopBar: React.FC = () => {
             <button
               type="button"
               onClick={resumeAssistant}
-              className="inline-flex items-center gap-1.5 sm:gap-2 rounded-lg border border-teal-400/40 bg-teal-500/15 px-3 sm:px-3.5 py-1.5 text-xs font-medium text-teal-200 transition-colors hover:bg-teal-500/25 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-teal-400"
+              disabled={!canResume}
+              title={canResume ? 'Re-arm SHU for new work; interrupted tasks require separate review' : 'Waiting for the active task to stop'}
+              className="inline-flex items-center gap-1.5 sm:gap-2 rounded-lg border border-teal-400/40 bg-teal-500/15 px-3 sm:px-3.5 py-1.5 text-xs font-medium text-teal-200 transition-colors hover:bg-teal-500/25 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-teal-400 disabled:opacity-40 disabled:cursor-wait"
             >
               <Play className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Resume SHU</span>

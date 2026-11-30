@@ -30,6 +30,7 @@ export const CommandControl: React.FC<CommandControlProps> = ({
     sendCommand,
     triggerEmergencyStop,
     resumeAssistant,
+    canResume,
     rateLastTask,
     hasLastTask,
   } = useShu();
@@ -236,7 +237,9 @@ export const CommandControl: React.FC<CommandControlProps> = ({
             <button
               type="button"
               onClick={resumeAssistant}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-teal-400/50 bg-teal-500/20 px-2.5 py-1.5 text-xs font-medium text-teal-100 hover:bg-teal-500/30 transition-colors whitespace-nowrap"
+              disabled={!canResume}
+              title={canResume ? 'Re-arm SHU for new work; interrupted tasks require separate review' : 'Waiting for the active task to stop'}
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-teal-400/50 bg-teal-500/20 px-2.5 py-1.5 text-xs font-medium text-teal-100 hover:bg-teal-500/30 transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-wait"
             >
               <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Resume</span>

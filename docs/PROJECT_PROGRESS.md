@@ -11,8 +11,8 @@ replace the requirement-level evidence in [PRD_TRACEABILITY.md](PRD_TRACEABILITY
 or the delivery summary in [STATUS.md](STATUS.md).
 
 The latest clean-environment pytest run passed **794 tests in 104.82 seconds**;
-the current worktree, including the r18i task execution display, passes **822
-tests in 162.63 seconds**. The configured database is at schema version 6 and reports
+the current worktree, including the r18j stop/re-arm fix, passes **824
+tests in 138.43 seconds**. The configured database is at schema version 6 and reports
 `Integrity: ok`; its private-data ACL check passed. The latest recorded r15 live
 checks found: Ollama answered a fixed synthetic prompt, Gmail passed read-only OAuth
 verification, and direct Gemini generation still returned HTTP 503 after 75.078
@@ -21,7 +21,48 @@ microphone recording, template submission, external message or template send
 was performed. Doctor still warns only about the missing WhatsApp access token
 and trained `Hey SHU` model.
 
-## Latest checkpoint on 2026-11-30 (r18i, actual task execution status)
+## Latest checkpoint on 2026-11-30 (r18j, preserve cancellation until task exit)
+
+- Continued from published `ecb84e8`. A real two-step synthetic executor
+  regression reproduced a cancellation bug: Stop during step 1 followed by
+  React Resume cleared the shared stop flag while the task was still active;
+  both first and second handlers ran. Native Start listening also reset the same
+  flag without checking an active task.
+- A shared native re-arm guard now refuses both paths until the active task
+  exits. React's header and Command control Resume buttons are disabled during
+  that wait, with an explanatory title; the backend also enforces the guard if
+  an action bypasses the buttons. Already-running tools may finish; subsequent
+  steps stay cancelled and retain their checkpoint. Explicit re-arm after exit
+  enables new work without replaying the interrupted task. Its separate recovery
+  review/approval path is preserved. No registry/CLI reset semantics, credential,
+  schema or provider configuration was changed. Root README explains the wait.
+- Verification: **824 Python tests passed in 138.43 seconds**; **40 frontend
+  bridge tests**, **63 frontend utility tests**, TypeScript, production build,
+  application syntax and diff checks passed. The original regression failed on
+  unfixed code with `['first', 'second']`; fixed tests for React Resume and
+  native Start listening execute only the first handler, persist verified then
+  cancelled steps, retain the latch and permit explicit re-arm after exit.
+- An actual isolated two-step Qt worker/WebChannel/React smoke verified both
+  rendered Resume controls disabled during the active stopped task, backend
+  refusal through Resume and Start listening, skipped second step, persisted
+  partial completion and the enabled Resume button after worker exit. The first
+  smoke selected the clock button instead of Resume during its final check;
+  the corrected selector passed. No microphone, provider or real user task was
+  involved. Existing offscreen GLES/shared-image and Vite bundle-size warnings
+  remain; these checks do not establish physical hotkey/GPU/accessibility
+  acceptance on the owner's target desktop.
+- Source bundle `dist/SHU_personal_source_2026-11-30_r18j.zip`: 192 entries,
+  491,444 bytes, SHA-256
+  `518c8731b058c856f0b25a55aa372ca4ae4d4dfb08fb2a92f4ef3bdfd58fb7ab`.
+  Path/private-file, CRC, Python-syntax and byte-for-byte source checks passed.
+  Earlier archives and the original `frontend/README.md` hash are preserved.
+- Resume with remaining phase acceptance below. The exact 16 GB target,
+  hardware/audio/language quality, custom wake model, consented provider actions,
+  physical recovery, another profile/machine and hosted CI gate remain open.
+  Full 19-phase v1 acceptance has not been claimed. Latest separate clean-install
+  verification remains 794; prior live provider results are historical evidence.
+
+## Earlier checkpoint on 2026-11-30 (r18i, actual task execution status)
 
 - Continued from published `10024be`. PRD section 10.5 calls for a distinct
   executing state and task progress. The React shell previously labelled both
@@ -1021,8 +1062,8 @@ this as live acceptance or v1.0 completion.
 | 15. Task planner | Validation, FIFO queue, checkpoints, approval binding and crash recovery implemented; duration estimates use measured medians after three successful samples; registered read-only tools can use up to two transient-only retries with exponential backoff and an interruptible emergency-stop wait; local-Qwen plan-to-isolated-queue/preview smoke passed with cloud and automation disabled; isolated read-only `list_windows` target execution completed and drained the FIFO queue, with titles/results suppressed; focused retry/browser/stop suite passes 81 tests. Crash recovery prioritizes persisted in-flight state and resume claims bind the verified checkpoint. Subprocess and concurrent resume regressions pass. Resume and recovery approvals now bind the complete reviewed snapshot to the SQLite write. New Windows runner claims persist the process creation time so reused PIDs cannot prevent recovery. Legacy and unreadable live identities retain manual uncertainty. | Registered resource labels identify required tool capabilities and aggregate per task; they do not claim live CPU/RAM capacity. Modifying target-app workflows and physical power-loss recovery remain. |
 | 16. Email | Gmail OAuth, search/read and confirmed draft/send paths implemented. CLI reply and forward approvals bind the recipient, subject and delivery mode. Changes are rejected before a provider write. Outlook reply tests check one reviewed To address and empty Cc/Bcc on the returned draft before send. Dashboard send and provider-draft dialogs display literal text and attachment details and decline stale approval. Provider-draft saves and direct sends now require a usable provider reference and block replay of uncertain actions. Provider-native replies and forwards now commit an approval claim before a write and block identical retries after confirmed or uncertain outcomes. | Broader Gmail reply/forward/attachment/send acceptance; Outlook registration/consent remains unverified. The verified draft routing still requires a live Outlook acceptance check. |
 | 17. Dashboard | Voice, task, memory, reminder, communication (text and WhatsApp template composition), Cloud AI and automation controls implemented, including six response-style modes and a post-session voice request planner handoff with exact-step preview and approval; dashboard text size is adjustable from 8–24 points. The conversation transcript displays literal text and line breaks. Voice stop and queued Quiet mode have offscreen regression coverage. Offscreen shutdown tests confirm responsive closing with two active Qt workers and no new work. Offscreen tests verify time zone persistence and exact, plain-text communication confirmations. A labelled Voice activity line distinguishes capture, processing and speech output and preserves the mute indicator. The SHU menu can create a verified SQLite backup on a worker thread without rotating earlier backups. The reminder list surfaces uncertain delivery separately from pending and permits explicit rescheduling. Dashboard Emergency Stop cancels the active chat and suppresses a late response. A fresh request has independent cancellation. Offscreen workflow controls passed a five-dialog keyboard test using one synthetic task. | Target-desktop keyboard/screen-reader acceptance and full interactive/provider acceptance remain. |
-| 18. Hardening | Latest full pytest run: 822 tests in 162.63 seconds in the current worktree (794 in the latest clean environment); compilation passes; the migrated database reports schema v6. The 2026-11-27 Doctor recheck reported only the missing WhatsApp token and trained wake model. Local Qwen benchmark/soak reports Ollama timings, model footprint, SHU data-volume free space, CPU/RAM and latency; a FIFO gate prevents Ollama and Whisper CPU overlap | Target-device RAM headroom, full hardware voice path, wake-word acceptance, complete threat-model run and physical power-loss test remain. |
-| 19. Release | Setup/startup/recovery tooling and a checked 2026-11-30 r18i personal source ZIP exist: 192 entries, 490,565 bytes, SHA-256 `ae9df13e4396d91cb2c837cb060ad749d7a29fe0cbf032a8ca22822a27e3669e`, path/private-file/CRC/Python-syntax checks and byte-for-byte member comparison. The manifests pin 25 direct runtime dependencies; the r15 fresh venv and extracted source passed pip check, isolated schema-v5 init/verify, 747 tests in 95.68 seconds, a managed-browser smoke and offscreen dashboard launch. The corrected r18c extraction passed clean-environment tests and desktop/browser launch checks on this host. GitHub Windows CI installs pinned dependencies and runs offline tests with a separate database. See GitHub Actions for hosted execution. | A signed binary installer, another-profile/machine acceptance and future redistribution/license review remain; hosted CI is still blocked by the account billing restriction. |
+| 18. Hardening | Latest full pytest run: 824 tests in 138.43 seconds in the current worktree (794 in the latest clean environment); compilation passes; the migrated database reports schema v6. The 2026-11-27 Doctor recheck reported only the missing WhatsApp token and trained wake model. Local Qwen benchmark/soak reports Ollama timings, model footprint, SHU data-volume free space, CPU/RAM and latency; a FIFO gate prevents Ollama and Whisper CPU overlap | Target-device RAM headroom, full hardware voice path, wake-word acceptance, complete threat-model run and physical power-loss test remain. |
+| 19. Release | Setup/startup/recovery tooling and a checked 2026-11-30 r18j personal source ZIP exist: 192 entries, 491,444 bytes, SHA-256 `518c8731b058c856f0b25a55aa372ca4ae4d4dfb08fb2a92f4ef3bdfd58fb7ab`, path/private-file/CRC/Python-syntax checks and byte-for-byte member comparison. The manifests pin 25 direct runtime dependencies; the r15 fresh venv and extracted source passed pip check, isolated schema-v5 init/verify, 747 tests in 95.68 seconds, a managed-browser smoke and offscreen dashboard launch. The corrected r18c extraction passed clean-environment tests and desktop/browser launch checks on this host. GitHub Windows CI installs pinned dependencies and runs offline tests with a separate database. See GitHub Actions for hosted execution. | A signed binary installer, another-profile/machine acceptance and future redistribution/license review remain; hosted CI is still blocked by the account billing restriction. |
 
 ## External and hardware prerequisites
 
@@ -1044,7 +1085,7 @@ this as live acceptance or v1.0 completion.
 ## Resume point
 
 On resume, read the newest checkpoint at the top, inspect Git status and fetch
-`origin/main`. The r18i checkpoint above is the latest implementation state; prior frontend,
+`origin/main`. The r18j checkpoint above is the latest implementation state; prior frontend,
 WebEngine and direct voice-control changes are already published. Do not
 restart those changes or repeat unchanged test suites just to recreate evidence.
 Continue with the remaining acceptance items in the phase rows. For templates,

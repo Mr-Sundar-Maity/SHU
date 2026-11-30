@@ -74,6 +74,7 @@ interface ShuContextValue {
   toggleMute: () => void;
   triggerEmergencyStop: () => void;
   resumeAssistant: () => void;
+  canResume: boolean;
   rateLastTask: (rating: number, note?: string) => void;
   hasLastTask: boolean;
 
@@ -324,6 +325,7 @@ export const ShuProvider: React.FC<{ children: React.ReactNode }> = ({
     toggleMute: () => request("mute"),
     triggerEmergencyStop: () => request("stop"),
     resumeAssistant: () => request("resume"),
+    canResume: state.canResume || false,
     rateLastTask: () => request("rate"),
     hasLastTask: state.hasLastTask || false,
     memories: state.memories || [],

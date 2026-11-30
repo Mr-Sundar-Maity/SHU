@@ -1749,9 +1749,10 @@ class SHUDashboard(QMainWindow):
     def _start_voice(self) -> None:
         if self._closing or self._voice_assistant is not None:
             return
+        if not self._rearm_emergency_stop():
+            return
         self._last_voice_request = None
         self._update_voice_plan_button()
-        self.emergency_stop.reset()
         language = None if self.auto_language_check.isChecked() else self.language_combo.currentData()
         settings = self._runtime_settings()
         self._voice_stage = "starting"
@@ -1892,7 +1893,21 @@ class SHUDashboard(QMainWindow):
         self.voice_pause_button.setEnabled(False)
         self.voice_pause_button.setText("Pause speech")
         self._voice_speech_paused = False
-        self.status.setText("Emergency stop active; press Start listening to re-arm voice.")
+        self.status.setText(
+            "Emergency stop active; wait for the active task to exit before resuming SHU."
+            if self._task_execution is not None
+            else "Emergency stop active; press Start listening to re-arm voice."
+        )
+
+    def _rearm_emergency_stop(self) -> bool:
+        if self._closing:
+            return False
+        if self.emergency_stop.is_stopped and self._task_execution is not None:
+            self.status.setText("Wait for the active task to stop before resuming SHU.")
+            return False
+        self.emergency_stop.reset()
+        self.status.setText("Ready")
+        return True
 
     def _plan_task(self) -> None:
         self._request_task_plan(self.input.text())

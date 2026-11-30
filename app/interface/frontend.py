@@ -111,6 +111,7 @@ class DesktopBridge(QObject):
             statusBanner=c.status.text(),
             systemMetrics=self.system_metrics.read(),
             assistantState=assistant_state,
+            canResume=c.emergency_stop.is_stopped and c._task_execution is None,
             taskExecution=(
                 dict(c._task_execution) if c._task_execution is not None else None
             ),
@@ -289,8 +290,7 @@ class DesktopBridge(QObject):
                 c.input.setText(str(data.get("text", "")))
                 (c._send_text if action == "chat" else c._plan_task)()
             elif action == "resume":
-                c.emergency_stop.reset()
-                c.status.setText("Ready")
+                c._rearm_emergency_stop()
             elif action == "quiet":
                 c.quiet_mode.setChecked(bool(data.get("enabled")))
             elif action == "invalidate_draft":
